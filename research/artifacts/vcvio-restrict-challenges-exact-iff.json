@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.SigmaProtocol.ChallengeRestriction",
+    "Mathlib.Tactic"
+  ],
+  "source": "namespace Contribution\n\nuniverse u\n\ntheorem result {m : Type → Type u} [Monad m] [EvalDistSemantics m] [MonadAttach m]\n    {Stmt Wit Commit PrvState Chal Resp C : Type} {rel : Stmt → Wit → Bool}\n    (σ : SigmaProtocol m Stmt Wit Commit PrvState Chal Resp rel)\n    (encode : C → Chal) (hsurj : Function.Surjective encode) :\n    ((σ.restrictChallenges encode).toChallengeVerifyProtocol.PerfectlyComplete ↔\n      σ.toChallengeVerifyProtocol.PerfectlyComplete) ∧\n    ((σ.restrictChallenges encode).toChallengeVerifyProtocol.UniqueResponses ↔\n      σ.toChallengeVerifyProtocol.UniqueResponses) ∧\n    (Function.Injective encode →\n      ((σ.restrictChallenges encode).SpeciallySound ↔ σ.SpeciallySound)) := by\n  refine ⟨⟨fun hc x w hrel ω => ?_, fun hc =>\n    hc.restrictChallenges encode⟩,\n    ⟨fun hur x pc ω p₁ p₂ h₁ h₂ => ?_, fun hur =>\n      hur.restrictChallenges encode⟩,\n    fun hinj => ⟨fun hss x pc ω₁ ω₂ p₁ p₂ hne hv₁ hv₂ w hw => ?_,\n      fun hss => hss.restrictChallenges encode hinj⟩⟩\n  · obtain ⟨c, rfl⟩ := hsurj ω\n    exact hc x w hrel c\n  · obtain ⟨c, rfl⟩ := hsurj ω\n    exact hur x pc c p₁ p₂ h₁ h₂\n  · obtain ⟨c₁, rfl⟩ := hsurj ω₁\n    obtain ⟨c₂, rfl⟩ := hsurj ω₂\n    exact hss x pc c₁ c₂ p₁ p₂ (fun h => hne (by rw [h])) hv₁ hv₂ w hw\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
