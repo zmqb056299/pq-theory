@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.CommitmentScheme",
+    "Mathlib.Tactic"
+  ],
+  "source": "namespace Contribution\n\nopen OracleComp\n\ntheorem result {PP M C D : Type} [DecidableEq M]\n    (cs : CommitmentScheme PP M C D) :\n    (∀ adv : CommitmentScheme.BindingAdversary PP M C D,\n        cs.bindingAdvantage adv = 0) ↔\n    ∀ pp, pp ∈ support cs.setup → ∀ c m₁ d₁ m₂ d₂,\n      m₁ ≠ m₂ → cs.verify pp m₁ c d₁ = true →\n      cs.verify pp m₂ c d₂ = true → False := by\n  constructor\n  · intro h pp hpp c m₁ d₁ m₂ d₂ hne hv₁ hv₂\n    have hmem : true ∈ support (cs.bindingExperiment\n        (fun _ => pure (c, m₁, d₁, m₂, d₂))) := by\n      unfold CommitmentScheme.bindingExperiment\n      rw [mem_support_bind_iff]\n      exact ⟨pp, hpp, by\n        simp [hne, hv₁, hv₂]⟩\n    have hpos : 0 < 𝒟[cs.bindingExperiment\n        (fun _ => pure (c, m₁, d₁, m₂, d₂))] {true} :=\n      (OracleComp.mem_support_iff_evalDist_singleton_pos _ _).1 hmem\n    have hzero := h (fun _ => pure (c, m₁, d₁, m₂, d₂))\n    unfold CommitmentScheme.bindingAdvantage at hzero\n    rw [hzero] at hpos\n    exact lt_irrefl 0 hpos\n  · intro h adv\n    unfold CommitmentScheme.bindingAdvantage\n    by_contra hne\n    have hpos : 0 < 𝒟[cs.bindingExperiment adv] {true} :=\n      pos_iff_ne_zero.2 hne\n    have hmem : true ∈ support (cs.bindingExperiment adv) :=\n      (OracleComp.mem_support_iff_evalDist_singleton_pos _ _).2 hpos\n    unfold CommitmentScheme.bindingExperiment at hmem\n    rw [mem_support_bind_iff] at hmem\n    obtain ⟨pp, hpp, hmem⟩ := hmem\n    rw [mem_support_bind_iff] at hmem\n    obtain ⟨⟨c, m₁, d₁, m₂, d₂⟩, -, hmem⟩ := hmem\n    simp only [support_pure, Set.mem_singleton_iff] at hmem\n    have hmem := hmem.symm\n    rw [Bool.and_eq_true, Bool.and_eq_true] at hmem\n\n    obtain ⟨⟨hne', hv₁⟩, hv₂⟩ := hmem\n    exact h pp hpp c m₁ d₁ m₂ d₂ (by simpa using hne') hv₁ hv₂\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
